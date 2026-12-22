@@ -87,7 +87,7 @@ for (const nome of ['didRegisterForRemoteNotificationsWithDeviceToken', 'didFail
 const infoPlist = lerRaiz('ios/App/App/Info.plist');
 assert.ok(/NSCameraUsageDescription/.test(infoPlist), 'falta o texto de uso da câmera');
 assert.ok(/remote-notification/.test(infoPlist), 'falta o modo de fundo remote-notification');
-assert.ok(!/ITSAppUsesNonExemptEncryption/.test(infoPlist), 'ITSAppUsesNonExemptEncryption é declaração do dono do app');
+assert.ok(/<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/.test(infoPlist), 'falta a declaração de que o app não usa criptografia além do HTTPS (decisão do dono do app em 22/12/2026)');
 assert.deepEqual(c.plugins.FirebaseMessaging.presentationOptions, [], 'sem banner do sistema com o app aberto');
 assert.equal(c.experimental.ios.spm.packageOptions['@capacitor-firebase/messaging'].symlink, true);
 assert.ok(/"@capacitor\/ios":\s*"\d+\.\d+\.\d+"/.test(lerRaiz('package.json')), 'falta @capacitor/ios em versão exata');
