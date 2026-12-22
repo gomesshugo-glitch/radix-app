@@ -113,6 +113,10 @@ assert.ok(posChamada > fastfile.indexOf('build_app(') && posChamada < fastfile.i
 const corpoConfere = fastfile.slice(fastfile.indexOf('lane :confere_ipa'));
 assert.ok(!/ENV\[/.test(corpoConfere), 'confere_ipa não pode depender de variáveis de ambiente');
 for (const a of ['app_store_connect_api_key', 'build_app', 'upload_to_testflight']) assert.ok(fastfile.includes(a), 'Fastfile sem ' + a);
+// O fastlane repete os xcargs na exportação. Com export_xcargs a chave ia duas vezes e o
+// xcodebuild recusava: "option '-authenticationKeyPath' may only be provided once" (22/12/2026).
+assert.ok(!/export_xcargs\s*:/.test(fastfile), 'Fastfile não pode usar export_xcargs: os xcargs já vão para a exportação e a chave sairia repetida');
+assert.ok(!/["']app-store["']/.test(fastfile), 'o método de exportação "app-store" foi aposentado no Xcode 16: use "app-store-connect"');
 
 // Fluxos do iPhone
 for (const f of fs.readdirSync('.github/workflows').filter((n) => /\.ya?ml$/.test(n))) {

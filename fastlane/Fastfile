@@ -40,6 +40,8 @@ platform :ios do
 
     # Assinatura automática: o próprio xcodebuild cria ou baixa certificado e perfil
     # com a chave do App Store Connect, tanto no arquivamento quanto na exportação.
+    # O fastlane repete os xcargs no comando de exportação, por isso a autenticação
+    # entra uma vez só, em xcargs: repetida, o xcodebuild recusa o comando.
     autenticacao = [
       "-allowProvisioningUpdates",
       "-authenticationKeyPath #{ENV["ASC_KEY_P8_ARQUIVO"]}",
@@ -51,13 +53,12 @@ platform :ios do
       project: "ios/App/App.xcodeproj",
       scheme: "App",
       configuration: "Release",
-      export_method: "app-store",
+      export_method: "app-store-connect",
       output_directory: "build",
       output_name: "Radix.ipa",
       xcargs: "#{autenticacao} CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM=#{ENV["APPLE_TEAM_ID"]} MARKETING_VERSION=#{ENV["VERSAO_NOME"]} CURRENT_PROJECT_VERSION=#{ENV["VERSAO_CODIGO"]}",
-      export_xcargs: autenticacao,
       export_options: {
-        method: "app-store",
+        method: "app-store-connect",
         teamID: ENV["APPLE_TEAM_ID"],
         signingStyle: "automatic"
       }
