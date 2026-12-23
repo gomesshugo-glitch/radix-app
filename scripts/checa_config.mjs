@@ -39,11 +39,15 @@ assert.ok(!/(^|\/)google-services\.json$/m.test(tracked));
 assert.ok(!/\.(keystore|jks)$/m.test(tracked));
 // Plugins nativos e Firebase (Tarefas 5 e 11)
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-for (const nome of ['@capacitor/filesystem', '@capacitor/share', '@capacitor/browser', '@capacitor-firebase/messaging']) {
+for (const nome of ['@capacitor/filesystem', '@capacitor/share', '@capacitor/browser', '@capacitor-firebase/messaging', '@capacitor/file-viewer']) {
   const v = pkg.dependencies[nome];
   assert.ok(v, 'falta o plugin ' + nome);
   assert.match(v, /^\d+\.\d+\.\d+$/, 'versão do plugin deve ser exata: ' + nome);
 }
+// O visualizador de arquivos (abre o PDF na tela, em vez de só compartilhar) precisa estar ligado nas duas plataformas.
+assert.match(fs.readFileSync('ios/App/CapApp-SPM/Package.swift', 'utf8'), /name: "CapacitorFileViewer", path: "[^"]*node_modules\/@capacitor\/file-viewer"/, 'iPhone: falta o CapacitorFileViewer no Package.swift (rode npx cap sync)');
+assert.match(fs.readFileSync('android/capacitor.settings.gradle', 'utf8'), /include ':capacitor-file-viewer'/, 'Android: falta o capacitor-file-viewer no capacitor.settings.gradle (rode npx cap sync)');
+assert.match(fs.readFileSync('android/app/capacitor.build.gradle', 'utf8'), /implementation project\(':capacitor-file-viewer'\)/, 'Android: falta o capacitor-file-viewer no capacitor.build.gradle (rode npx cap sync)');
 // O segredo do Firebase só pode aparecer no job liberacao (separa o arquivo por job).
 const jobsDe = (texto) => {
   const partes = texto.split(/^jobs:\s*$/m)[1].split(/^  (?=[A-Za-z0-9_-]+:\s*$)/m).filter((p) => /^[A-Za-z0-9_-]+:/.test(p));
