@@ -44,6 +44,10 @@ for (const nome of ['@capacitor/filesystem', '@capacitor/share', '@capacitor/bro
   assert.ok(v, 'falta o plugin ' + nome);
   assert.match(v, /^\d+\.\d+\.\d+$/, 'versão do plugin deve ser exata: ' + nome);
 }
+// Só iPhone: a ficha da loja tem capturas de iPhone; com iPad na lista a Apple exige também capturas de iPad.
+const pbx = fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
+const familias = [...pbx.matchAll(/TARGETED_DEVICE_FAMILY = ([^;]+);/g)].map((m) => m[1].replace(/"/g, ''));
+assert.ok(familias.length >= 2 && familias.every((f) => f === '1'), 'o app deve ser só para iPhone (TARGETED_DEVICE_FAMILY = 1); encontrado: ' + familias.join(' | '));
 // O visualizador de arquivos (abre o PDF na tela, em vez de só compartilhar) precisa estar ligado nas duas plataformas.
 assert.match(fs.readFileSync('ios/App/CapApp-SPM/Package.swift', 'utf8'), /name: "CapacitorFileViewer", path: "[^"]*node_modules\/@capacitor\/file-viewer"/, 'iPhone: falta o CapacitorFileViewer no Package.swift (rode npx cap sync)');
 assert.match(fs.readFileSync('android/capacitor.settings.gradle', 'utf8'), /include ':capacitor-file-viewer'/, 'Android: falta o capacitor-file-viewer no capacitor.settings.gradle (rode npx cap sync)');
